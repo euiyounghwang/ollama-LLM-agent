@@ -4,6 +4,10 @@
 ### Docker
 - docker system prune -a --volumes
 
+### Git Branch Manage
+- git branch -d 브랜치명
+- git push origin --delete 브랜치명
+
 ### Ollama
 - Ollama lets you use open models with your coding agents so you can spend less while keeping your data private.
 - Port 11434 is the default network port used by the Ollama API to run local large language models (http://localhost:11434)
