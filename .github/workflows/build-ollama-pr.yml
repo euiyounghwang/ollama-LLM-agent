@@ -35,9 +35,11 @@ jobs:
           git diff origin/${{ github.base_ref }}...HEAD > pr.diff
 
       - name: Run Ollama Review
-        shell: bash
+        # shell: bash
+        shell: C:\Users\euiyoung.hwang\AppData\Local\Programs\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
