@@ -1,0 +1,56 @@
+name: Ollama PR Mention Review
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ollama-review:
+    # Run ONLY if the comment is on a PR (not a standard issue) AND contains '@ollama'
+    if: >
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '@ollama')
+
+    runs-on: [self-hosted, ollama-runner]
+
+    steps:
+      - name: Checkout PR Branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # Fetch and checkout the PR head branch using GitHub CLI
+          gh pr checkout "$PR_NUMBER"
+
+      - name: Get PR Diff & User Prompt
+        id: context
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # Save the PR diff
+          gh pr diff "$PR_NUMBER" > pr.diff
+
+      - name: Run Local Ollama & Post Reply
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          PROMPT="User request: $COMMENT_BODY
+
+          Review or answer based on this PR diff:
+          $(cat pr.diff)"
+
+          PAYLOAD=$(jq -n \
+            --arg model "qwen2.5-coder:7b" \
+            --arg prompt "$PROMPT" \
+            '{model: $model, prompt: $prompt, stream: false}')
+
+          RESPONSE=$(curl -s http://localhost:11434/api/generate -d "$PAYLOAD" | jq -r '.response')
+
+          gh pr comment "$PR_NUMBER" --body "### 🤖 Ollama Response\n\n$RESPONSE"
