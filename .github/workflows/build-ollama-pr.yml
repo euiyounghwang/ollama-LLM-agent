@@ -52,7 +52,7 @@ jobs:
           diff = sys.stdin.read()
           print(json.dumps({
             "model": "llama3.2",
-            "prompt": "다음 PR 변경사항을 간결하게 한국어로 코드 리뷰를 해주고 코드추천도 해줘:\n\n" + diff,
+            "prompt": "다음 PR 변경사항을 간결하게 한국어로 코드 리뷰를 해주고 코드를 수정해서 라인별로 표시해줘:\n\n" + diff,
             "stream": False
           }))
           ' <<< "$DIFF")
