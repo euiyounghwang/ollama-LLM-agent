@@ -36,6 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
           # Construct JSON payload safely using jq
           PROMPT="Review the following git diff for bugs, security issues, and improvements. Be concise:\n\n$(cat pr.diff)"
