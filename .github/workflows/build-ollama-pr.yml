@@ -15,10 +15,10 @@ jobs:
     # Target your self-hosted runner
     runs-on: [self-hosted, ollama-runner]
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # - name: Checkout code
+      #   uses: actions/checkout@v4
+      #   with:
+      #     fetch-depth: 0
 
       - name: Run Ollama
         shell: powershell
@@ -34,6 +34,14 @@ jobs:
         run: |
           git diff origin/${{ github.base_ref }}...HEAD > pr.diff
 
+      - name: Checkout PR Branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # Fetch and checkout the PR head branch using GitHub CLI
+          gh pr checkout "$PR_NUMBER"
+
       - name: Run Ollama Review
         shell: bash
         env:
@@ -44,6 +52,9 @@ jobs:
         run: |
           # Git Bash에서 Windows에 설치된 GitHub CLI 경로 수동 추가
           export PATH="$PATH:/c/Users/euiyoung.hwang/Github_CLI/bin"
+
+          # Fetch and checkout the PR head branch using GitHub CLI
+          gh pr checkout "$PR_NUMBER"
           
            # --repo 옵션을 추가해 로컬 브랜치(Detached HEAD) 오류 우회
           DIFF=$(gh pr diff "$PR_NUM" --repo "$REPO" | head -c 12000)
