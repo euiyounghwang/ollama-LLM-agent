@@ -42,7 +42,7 @@ jobs:
           OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
           
-          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          #[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
           # 1. PR Diff 추출 및 길이 제한 (12,000자)
           $diff = (gh pr diff $env:PR_NUM) -join "`n"
