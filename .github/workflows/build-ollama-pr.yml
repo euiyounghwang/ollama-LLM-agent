@@ -31,7 +31,7 @@ jobs:
           # Construct JSON payload safely using jq
           PROMPT="Review the following git diff for bugs, security issues, and improvements. Be concise:\n\n$(cat pr.diff)"
           
-          PAYLOAD=$(jq -n --arg model "qwen2.5-coder:7b" --arg prompt "$PROMPT" \
+          PAYLOAD=$(jq -n --arg model "llama3.2" --arg prompt "$PROMPT" \
             '{model: $model, prompt: $prompt, stream: false}')
 
           # Query local Ollama API
