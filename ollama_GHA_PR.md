@@ -1,5 +1,5 @@
 # Ollama GHR PR
-<i>>Ollama GHR PR
+<i>Ollama GHR PR
 
 To set up a self-hosted GitHub Actions (GHA) runner with Ollama to automatically review Pull Requests (PRs), you will install the runner and Ollama on your local machine or server, then configure a workflow that triggers on pull_request events.
 
