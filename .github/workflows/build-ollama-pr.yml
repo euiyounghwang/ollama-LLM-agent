@@ -41,30 +41,18 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
-          
-          #[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          DIFF=$(gh pr diff "$PR_NUM" | head -c 12000)
 
-          # 1. PR Diff 추출 및 길이 제한 (12,000자)
-          $diff = (gh pr diff $env:PR_NUM) -join "`n"
-          if ($diff.Length -gt 12000) {
-            $diff = $diff.Substring(0, 12000)
-          }
+          # jq 없이 Python이나 Node, 또는 안전하게 JSON 생성
+          BODY=$(python -c '
+          import json, os, sys
+          diff = sys.stdin.read()
+          print(json.dumps({
+            "model": "llama3.2",
+            "prompt": "다음 PR 변경사항을 간결하게 한국어로 코드 리뷰해줘:\n\n" + diff,
+            "stream": False
+          }))
+          ' <<< "$DIFF")
 
-          # 2. JSON 페이로드 생성 (한글 깨짐 방지를 위해 UTF-8 바이트로 변환)
-          $body = @{
-            model  = "llama3.2"
-            prompt = "다음 PR 변경사항을 간결하게 한국어로 코드 리뷰해줘:`n`n$diff"
-            stream = $false
-          } | ConvertTo-Json -Depth 3
-
-          $utf8Bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
-
-          # 3. 로컬 Ollama API 호출
-          $res = Invoke-RestMethod -Uri "http://localhost:11434/api/generate" `
-            -Method Post `
-            -Body $utf8Bytes `
-            -ContentType "application/json; charset=utf-8"
-
-          # 4. PR 댓글 작성
-          $comment = "### 🤖 Ollama 리뷰`n`n$($res.response)"
-          gh pr comment $env:PR_NUM --body $comment
+          RES=$(curl -s http://localhost:11434/api/generate -d "$BODY" | python -c 'import sys, json; print(json.load(sys.stdin).get("response", ""))')
+          gh pr comment "$PR_NUM" --body "### 🤖 Ollama 리뷰"$'\n\n'"$RES"
