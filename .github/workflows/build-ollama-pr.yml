@@ -3,6 +3,8 @@ name: Ollama AI PR Review
 on:
   pull_request:
     types: [opened, synchronize]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
@@ -13,29 +15,47 @@ jobs:
     # Target your self-hosted runner
     runs-on: [self-hosted, ollama-runner]
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # - name: Checkout code
+      #   uses: actions/checkout@v4
+      #   with:
+      #     fetch-depth: 0
 
-      - name: Get PR Diff
-        id: diff
+      - name: Run Ollama
+        shell: powershell
+        env:
+          OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
-          git diff origin/${{ github.base_ref }}...HEAD > pr.diff
+          # $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
+          ollama --version
+          ollama run llama3.2 "Hello"
 
       - name: Run Ollama Review
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
-          # Construct JSON payload safely using jq
-          PROMPT="Review the following git diff for bugs, security issues, and improvements. Be concise:\n\n$(cat pr.diff)"
+          # Git Bash에서 Windows에 설치된 GitHub CLI 경로 수동 추가
+          export PATH="$PATH:/c/Users/euiyoung.hwang/Github_CLI/bin"
+
+          # Fetch and checkout the PR head branch using GitHub CLI
+          gh pr checkout "$PR_NUMBER"
           
-          PAYLOAD=$(jq -n --arg model "qwen2.5-coder:7b" --arg prompt "$PROMPT" \
-            '{model: $model, prompt: $prompt, stream: false}')
+           # --repo 옵션을 추가해 로컬 브랜치(Detached HEAD) 오류 우회
+          DIFF=$(gh pr diff "$PR_NUM" --repo "$REPO" | head -c 12000)
 
-          # Query local Ollama API
-          RESPONSE=$(curl -s http://localhost:11434/api/generate -d "$PAYLOAD" | jq -r '.response')
+          # jq 없이 Python이나 Node, 또는 안전하게 JSON 생성
+          BODY=$(python -c '
+          import json, os, sys
+          diff = sys.stdin.read()
+          print(json.dumps({
+            "model": "llama3.2",
+            "prompt": "다음 PR 변경사항을 간결하게 한국어로 코드 리뷰를 해주고 코드를 수정해서 라인별로 표시해줘:\n\n" + diff,
+            "stream": False
+          }))
+          ' <<< "$DIFF")
 
-          # Post result to the PR using GitHub CLI
-          gh pr comment "$PR_NUMBER" --body "### 🤖 Local Ollama Code Review\n\n$RESPONSE"
+          RES=$(curl -s http://localhost:11434/api/generate -d "$BODY" | python -c 'import sys, json; print(json.load(sys.stdin).get("response", ""))')
+          gh pr comment "$PR_NUM" --body "### 🤖 Ollama 리뷰"$'\n\n'"$RES"
