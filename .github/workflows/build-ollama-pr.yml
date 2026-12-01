@@ -21,7 +21,7 @@ jobs:
       - name: Run Ollama
         shell: pwsh
         run: |
-          $env:Path += ";C:\Users\euiyoung.hwang\.ollama"
+          $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
           ollama --version
           ollama run llama3 "Hello"
 
