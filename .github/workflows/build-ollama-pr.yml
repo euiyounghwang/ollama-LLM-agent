@@ -25,7 +25,7 @@ jobs:
         run: |
           # $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
           ollama --version
-          ollama run llama3 "Hello"
+          ollama run llama3.2 "Hello"
 
       - name: Get PR Diff
         id: diff
