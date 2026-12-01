@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0
 
       - name: Run Ollama
-        shell: pwsh
+        shell: powershell
         run: |
           $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
           ollama --version
