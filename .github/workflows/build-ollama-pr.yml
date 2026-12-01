@@ -29,19 +29,6 @@ jobs:
           ollama --version
           ollama run llama3.2 "Hello"
 
-      - name: Get PR Diff
-        id: diff
-        run: |
-          git diff origin/${{ github.base_ref }}...HEAD > pr.diff
-
-      - name: Checkout PR Branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-        run: |
-          # Fetch and checkout the PR head branch using GitHub CLI
-          gh pr checkout "$PR_NUMBER"
-
       - name: Run Ollama Review
         shell: bash
         env:
