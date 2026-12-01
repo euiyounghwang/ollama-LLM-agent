@@ -41,6 +41,9 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
+          
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
           # 1. PR Diff 추출 및 길이 제한 (12,000자)
           $diff = (gh pr diff $env:PR_NUM) -join "`n"
           if ($diff.Length -gt 12000) {
@@ -49,7 +52,7 @@ jobs:
 
           # 2. JSON 페이로드 생성 (한글 깨짐 방지를 위해 UTF-8 바이트로 변환)
           $body = @{
-            model  = "qwen2.5-coder:7b"
+            model  = "llama3.2"
             prompt = "다음 PR 변경사항을 간결하게 한국어로 코드 리뷰해줘:`n`n$diff"
             stream = $false
           } | ConvertTo-Json -Depth 3
