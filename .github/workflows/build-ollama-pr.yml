@@ -35,7 +35,7 @@ jobs:
           git diff origin/${{ github.base_ref }}...HEAD > pr.diff
 
       - name: Run Ollama Review
-        shell: pwsh
+        shell: powershell
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
