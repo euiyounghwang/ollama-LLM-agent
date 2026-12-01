@@ -44,8 +44,8 @@ jobs:
           OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
           # Git Bash에서 Windows에 설치된 GitHub CLI 경로 수동 추가
-          export PATH="$PATH:/c/Users/euiyoung.hwang/AppData/Local/Programs/Git"
-
+          export PATH="$PATH:/c/Users/euiyoung.hwang/Github_CLI/bin"
+          
           DIFF=$(gh pr diff "$PR_NUM" | head -c 12000)
 
           # jq 없이 Python이나 Node, 또는 안전하게 JSON 생성
