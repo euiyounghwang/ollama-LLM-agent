@@ -32,71 +32,19 @@ jobs:
         run: |
           git diff origin/${{ github.base_ref }}...HEAD > pr.diff
 
-      - name: Extract PR Diff & Build Prompt
-        id: prepare
+      - name: Run Ollama Review
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
+          OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
-          # PR 번호 출력 저장
-          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          DIFF=$(gh pr diff "$PR_NUM" | head -c 12000)
+          
+          PAYLOAD=$(jq -n --arg diff "$DIFF" '{
+            model: "llama3.2",
+            prompt: ("다음 PR 변경사항을 간결하게 한국어로 코드 리뷰해줘:\n\n" + $diff),
+            stream: false
+          }')
 
-          # PR의 변경 사항(diff) 추출 (lock 파일 등 불필요한 대용량 파일 제외)
-          gh pr diff "$PR_NUMBER" -- ':!*.lock' ':!package-lock.json' > pr.diff
-
-          # 이벤트 유형에 따라 프롬프트 분기
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            cat << 'EOF' > prompt.txt
-          당신은 시니어 소프트웨어 엔지니어입니다. 아래 Git Diff를 검토하여 다음 항목 위주로 한국어로 간결하게 코드 리뷰를 작성해 주세요:
-          1. 잠재적 버그 및 예외 처리 누락
-          2. 보안 취약점 및 성능 개선 포인트
-          3. 가독성 및 코드 스타일 제안
-          EOF
-          else
-            cat << EOF > prompt.txt
-          사용자가 PR 댓글로 다음과 같이 요청했습니다:
-          "$COMMENT_BODY"
-
-          아래 PR의 Git Diff 맥락을 참고하여 사용자의 요청에 한국어로 정확하게 답변해 주세요.
-          EOF
-          fi
-
-          # 프롬프트 뒤에 diff 내용 결합 (컨텍스트 초과 방지를 위해 최대 15,000자 제한)
-          echo -e "\n\n--- GIT DIFF ---\n" >> prompt.txt
-          head -c 15000 pr.diff >> prompt.txt
-
-      - name: Query Local Ollama & Post Comment
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.prepare.outputs.pr_number }}
-        run: |
-          # jq로 안전하게 JSON 요청 페이로드 생성
-          PAYLOAD=$(jq -n \
-            --arg model "llama3.2" \
-            --rawfile prompt prompt.txt \
-            '{
-              model: $model,
-              prompt: $prompt,
-              stream: false,
-              options: {
-                num_ctx: 8192,
-                temperature: 0.2
-              }
-            }')
-
-          # 로컬 Ollama API 호출
-          RESPONSE=$(curl -s http://localhost:11434/api/generate -d "$PAYLOAD" | jq -r '.response')
-
-          # 응답이 비어있을 경우 예외 처리
-          if [ -z "$RESPONSE" ] || [ "$RESPONSE" = "null" ]; then
-            RESPONSE="⚠️ Ollama 서버로부터 유효한 응답을 받지 못했습니다. 러너 머신의 Ollama 상태를 확인해 주세요."
-          fi
-
-          # PR에 리뷰 코멘트 등록
-          gh pr comment "$PR_NUMBER" --body "### 🤖 Ollama AI 리뷰어"$'\n\n'"$RESPONSE"
-
-      - name: Cleanup Temporary Files
-        if: always()
-        run: rm -f pr.diff prompt.txt
+          RES=$(curl -s http://localhost:11434/api/generate -d "$PAYLOAD" | jq -r '.response')
+          gh pr comment "$PR_NUM" --body "### 🤖 Ollama 리뷰"$'\n\n'"$RES"
