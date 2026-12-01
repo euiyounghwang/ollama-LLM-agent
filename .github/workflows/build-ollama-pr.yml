@@ -18,12 +18,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      # - name: Run Ollama
-      #   shell: powershell
-      #   run: |
-      #     $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
-      #     ollama --version
-      #     ollama run llama3 "Hello"
+      - name: Run Ollama
+        shell: powershell
+        env:
+          OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
+        run: |
+          $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
+          ollama --version
+          ollama run llama3 "Hello"
 
       - name: Get PR Diff
         id: diff
@@ -35,7 +37,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
           # Construct JSON payload safely using jq
           PROMPT="Review the following git diff for bugs, security issues, and improvements. Be concise:\n\n$(cat pr.diff)"
           
