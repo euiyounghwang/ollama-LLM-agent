@@ -23,7 +23,7 @@ jobs:
         env:
           OLLAMA_MODELS: C:\Users\euiyoung.hwang\.ollama\models
         run: |
-          $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
+          # $env:Path += ";C:\Users\euiyoung.hwang\AppData\Local\Programs\Ollama"
           ollama --version
           ollama run llama3 "Hello"
 
