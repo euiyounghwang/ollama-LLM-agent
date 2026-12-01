@@ -18,6 +18,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Run Ollama
+        shell: pwsh
+        run: |
+          $env:Path += ";C:\Users\euiyoung.hwang\.ollama"
+          ollama --version
+          ollama run llama3 "Hello"
+
       - name: Get PR Diff
         id: diff
         run: |
