@@ -138,6 +138,8 @@ source .venv/bin/activate
 
 uv add open-webui
 
+# --
+uv cache clean
 # uv sync
 # uv sync시 오류발생 -> rm -rf uv.lock, 
 uv sync --no-cache
@@ -177,7 +179,7 @@ INFO:     Started server process [12990]
 
 ### Create Virtural Env via uv
 - __Commands__
-  - uv export -o ./dev_uv_requirements.txt
+  - uv export -o ./dev_uv_requirements.txt (uv export --format requirements-txt --no-hashes -o requirements.txt)
   - uv pip install -r ./dev_uv_requirements.txt
   - uv sync # pyproject.toml 과 uv.lock 파일을 기준으로 가상환경 재생성 및 동기화
   - uv sync --dev --active
