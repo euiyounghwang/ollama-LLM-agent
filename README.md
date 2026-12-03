@@ -83,21 +83,51 @@ curl -X POST http://localhost:11434/api/generate -d '{
 - ollama run llama3
 - open-webui serve --port 3000
 
+
 ### MCP server
-- Python3.11 (python3.11 -m venv .mcp_agent)
-- pip install fastmcp mcpo
-- Run : source .mcp_agent/bin/activate
-- __Commands__
-```bash
-uv add fastmcp mcpo --system-certs in .venv (source .venv/bin/activate)
+MCP (Model Context Protocol) is an open-source standard for connecting AI applications to external systems. Using MCP, AI applications like Claude or ChatGPT can connect to data sources (e.g. local files, databases), tools (e.g. search engines, calculators) and workflows (e.g. specialized prompts)—enabling them to access key information and perform tasks.
 
-mcpo --host 0.0.0.0 --port 8000 -- fastmcp run mcp_server.py:mcp
-uv run mcpo --port 8000 -- python mcp_server.py
+You build a custom MCP (Model Context Protocol) server to connect AI assistants (like Claude or Cursor) to your own private data, internal tools, and custom workflows that aren't supported by public, pre-built integrations.
 
+Key Reasons to Use a Custom MCP Server
+- Access Private & Proprietary Data: Official servers only cover popular tools (like GitHub, Slack, or Google Drive). __A custom server lets the AI read and query your internal databases, proprietary APIs, or local file systems__.
+- Automate Custom Workflows: You can expose specific internal actions as "tools" for the AI—such as triggering a custom deployment script, generating company-specific reports, or updating an internal ticketing system.
+- Create Reusable Integrations: Because MCP is an open standard, building one custom server allows you to plug your internal tools into any MCP-compatible AI client without rewriting the integration for each app.
 
-# Endpoint
-http://localhost:8000/docs
-```
+- Install MCP Server
+  - Python3.11 (python3.11 -m venv .mcp_agent)
+  - pip install fastmcp mcpo
+  - Run : source .mcp_agent/bin/activate
+  - __Commands__
+  ```bash
+  uv add fastmcp mcpo --system-certs in .venv (source .venv/bin/activate)
+
+  uv run mcp dev ./mcp_server.py
+  uv run --active mcp dev ./mcp_server.py
+  ```
+
+- Chatting client
+  - __MCP Inspector (mcp dev): A debugging tool that developers launch temporarily to test their code.__
+  ```bash
+  {
+    "mcpServers": {
+      "my-basic-server": {
+        "command": "uv",
+        "args": [
+          "--directory",
+          "/프로젝트/절대/경로",
+          "run",
+          "--active",
+          "server.py"
+        ],
+        "env": {
+          "VIRTUAL_ENV": "/프로젝트/절대/경로/.mcp_venv"
+        }
+      }
+    }
+  }
+  ```
+
 
 ### FastAPI with Uv
 - FastAPI is a modern, fast (high-performance), web framework for building APIs with Python 3.8+ based on standard Python.
