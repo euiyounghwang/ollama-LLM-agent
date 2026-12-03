@@ -2,3 +2,4 @@
 .mcp_agent/
 .webui_secret_key_bk
 .webui_secret_key
+offline_packages/
