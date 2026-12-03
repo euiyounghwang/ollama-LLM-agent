@@ -49,7 +49,8 @@ curl http://localhost:11434
 python3.11 -m venv .venv
 source .venv/bin/activate
 
-uv add open-webui
+uv add open-webui --system-certs
+uv add fastmcp mcpo --system-certs
 uv add --dev pytest pytest-cov --system-certs
 
 ```
@@ -88,7 +89,7 @@ curl -X POST http://localhost:11434/api/generate -d '{
 - Run : source .mcp_agent/bin/activate
 - __Commands__
 ```bash
-uv add fastmcp mcpo in .venv (source .venv/bin/activate)
+uv add fastmcp mcpo --system-certs in .venv (source .venv/bin/activate)
 
 mcpo --host 0.0.0.0 --port 8000 -- fastmcp run mcp_server.py:mcp
 uv run mcpo --port 8000 -- python mcp_server.py
@@ -136,7 +137,7 @@ pacman -S uv
 python3.11 -m venv .venv
 source .venv/bin/activate
 
-uv add open-webui
+uv add open-webui --system-certs
 
 # --
 uv cache clean
