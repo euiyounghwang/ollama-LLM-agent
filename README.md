@@ -52,19 +52,46 @@ source .venv/bin/activate
 uv add open-webui --system-certs
 uv add fastmcp mcpo --system-certs
 uv add --dev pytest pytest-cov --system-certs
+```
+
+- __Ollama API Test__
+```bash
+curl -X POST http://localhost:11434/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3.2",
+    "prompt": "안녕하세요! 테스트 중입니다. 짧게 인사해 주세요.",
+    "stream": false
+  }'
+
+curl -X POST http://localhost:11434/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3.2",
+    "messages": [
+      {
+        "role": "user",
+        "content": "오늘 날씨 어때?"
+      }
+    ],
+    "stream": false
+  }'
+
+import requests
+
+url = "http://localhost:11434/api/generate"
+payload = {
+    "model": "llama3.2",
+    "prompt": "파이썬에서 로컬 API 호출 테스트 중입니다.",
+    "stream": False
+}
+
+response = requests.post(url, json=payload)
+print(response.json()["response"])
 
 ```
-- __Manually install Open-WebUI using Offline Installation__
-  - __pip freeze > ./dev_openwebui_requirements.txt__
-  - __mkdir lib__
-  - __cd lib__
-  - __pip download -r ../dev_openwebui_requirements.txt -d ./__
-  - __pip install -r ./dev_openwebui_requirements.txt --no-index --find-links="/apps/model/open_web_ui/test/test"__
-  ```bash
-  accelerate-1.13.0-py3-none-any.whl                    narwhals-2.25.0-py3-none-any.whl
-  aiocache-0.12.3-py2.py3-none-any.whl                  networkx-3.6.1-py3-none-any.whl
-  ```  
-- __Commands__
+
+- __Ollama Commands__
 ```bash
 
 # ollama model check
@@ -80,7 +107,8 @@ curl -X POST http://localhost:11434/api/generate -d '{
   "stream": false
 }'
 ```
-- ollama run llama3
+- ollama run llama3.2
+- ollama rm llama3.2
 - open-webui serve --port 3000
 
 
@@ -108,6 +136,7 @@ Key Reasons to Use a Custom MCP Server
 
 - Chatting client
   - __MCP Inspector (mcp dev): A debugging tool that developers launch temporarily to test their code.__
+  - __mcpo (MCP-to-OpenAPI Proxy) is an official proxy tool that automatically exposes standard input/output (stdio)-based MCP servers as standard HTTP-based OpenAPI (REST API) servers.__
   ```bash
   {
     "mcpServers": {
@@ -126,7 +155,21 @@ Key Reasons to Use a Custom MCP Server
       }
     }
   }
+
+  {
+    "mcpServers": {
+      "my-basic-server": {
+        "command": "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\.venv\\Scripts\\python.exe",
+        "args": [
+          "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\mcp_server.py"
+        ]
+      }
+    }
+  }
   ```
+  - __MCP Run : uvx --system-certs mcpo --host 0.0.0.0 --port 8000 --config ./mcp_config.json__
+  - In the Open WebUI settings, navigate to the Tools menu (labeled as "External Tools" or "Tools / Tool Servers," depending on your version) and add the proxy address (e.g., a server-specific path such as http://localhost:8000/time).
+  - In a new chat, select a model that supports tools, then enable and use the relevant MCP tool via the "Integrations / Tools" menu in the chat input area.
 
 
 ### FastAPI with Uv

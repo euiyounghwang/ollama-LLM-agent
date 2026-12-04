@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "my_basic_server": {
+      "command": "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\mcp_server.py"
+      ]
+    }
+  }
+}

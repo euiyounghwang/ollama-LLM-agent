@@ -7,6 +7,9 @@
 # from mcp.server.fastmcp import FastMCP
 from mcp.server.mcpserver import MCPServer
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 # 1. 고수준 MCP 서버 인스턴스 생성
 # mcp = MCPServer("DemoServer")
 
@@ -17,7 +20,32 @@ mcp = MCPServer("My Basic Server")
 @mcp.tool()
 def add_numbers(a: int, b: int) -> int:
     """두 정수를 더하는 도구입니다."""
-    return a + b
+    return a+b+10
+
+# [Tool 2] 타임존별 현재 시간 조회
+@mcp.tool()
+def get_current_time(timezone: str = "Asia/Seoul") -> str:
+    """지정한 타임존의 현재 날짜와 시간을 반환합니다.
+
+    Args:
+        timezone: IANA 타임존 문자열 (예: 'Asia/Seoul', 'America/Chicago', 'UTC')
+    """
+    try:
+        now = datetime.now(ZoneInfo(timezone))
+        return now.strftime(f"%Y-%m-%d %H:%M:%S ({timezone})")
+    except Exception:
+        return f"잘못된 타임존 형식입니다: {timezone}"
+
+
+@mcp.tool()
+def verify_mcp_connection(user_name: str = "테스터") -> str:
+    """Open WebUI와 MCP 서버 간의 연결이 정상인지 검증하는 테스트 도구입니다.
+    사용자가 연결 테스트, MCP 확인, 혹은 상태 점검을 요청할 때 반드시 호출하세요.
+    """
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    ''' verify_mcp_connection 도구로 내 이름은 홍길동이라고 넣고 연결 테스트해 줘'''
+    return f"[MCP 연결 성공!] {user_name}님, 현재 서버 시간은 {now}이며 인증 코드는 'OWUI-MCP-777'입니다."
+
 
 @mcp.tool()
 def reverse_text(text: str) -> str:
@@ -30,8 +58,9 @@ def reverse_text(text: str) -> str:
 #     return f"Hello, {param}"
 
 # # Let the CLI or environment handle the transport instead of hardcoding stdio
-# if __name__ == "__main__":
-#     mcp.run() 
+if __name__ == "__main__":
+    mcp.run() 
+    # mcp.run(transport="streamable-http", host="0.0.0.0", port=8001, stateless_http=True,)
 
 ''' uv run mcp dev ./mcp_server.py '''
 ''' uv run --active mcp dev ./mcp_server.py '''
