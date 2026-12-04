@@ -1,5 +1,5 @@
 # ollama-LLM-agent
-<i>>ollama-LLM-agent
+<i>ollama-LLM-agent
 
 ### Docker
 - docker system prune -a --volumes
@@ -55,6 +55,10 @@ uv add --dev pytest pytest-cov --system-certs
 ```
 
 - __Ollama API Test__
+- In Ollama, prompt and role/content correspond to two different API endpoints used for text generation: Completion versus Chat.
+  - The prompt parameter is used for single-turn text completion. You pass a single raw string, and the model predicts what comes next. (Simple one-off tasks like summarization, code completion, translation, or classification)
+  - The role and content keys are used inside a messages array for multi-turn conversational AI. Ollama automatically applies the model's specific chat template (like <|start_header_id|>user<|end_header_id|>) behind the scenes. (Chatbots, interactive assistants, and workflows requiring system instructions or conversation history)
+  - 
 ```bash
 curl -X POST http://localhost:11434/api/generate \
   -H "Content-Type: application/json" \

@@ -44,7 +44,7 @@ fi
 
 export PYTHONDONTWRITEBYTECODE=1
 export OFFLINE_MODE=true
-export HF_HUB_OFFLINE=1
+export HF_HUB_OFFLINE=0
 export local_files_only=False
 
 # See how we were called.

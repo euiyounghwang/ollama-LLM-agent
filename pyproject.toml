@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "fastmcp>=4.1.6",
+  "gradio>=6.33.0",
   "mcpo>=0.0.20",
+  "ollama>=0.6.5",
   "open-webui>=0.13.5",
 ]
 
