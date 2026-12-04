@@ -5,6 +5,16 @@
       "args": [
         "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\mcp_server.py"
       ]
+    },
+    "elasticsearch": {
+      "command": "uvx",
+      "args": ["--system-certs", "--quiet", "elasticsearch-mcp-server"],
+      "env": {
+        "ELASTICSEARCH_HOSTS": "http://localhost:9200",
+        "ELASTICSEARCH_USERNAME": "elastic",
+        "ELASTICSEARCH_PASSWORD": "your_password",
+        "ELASTICSEARCH_VERIFY_CERTS": "false"
+      }
     }
   }
 }

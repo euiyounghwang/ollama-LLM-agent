@@ -6,7 +6,7 @@ cd $SCRIPTDIR
 
 echo "Running Path .. $SCRIPTDIR"
 
-VENV=".mcp_venv"
+VENV=".venv"
 
 # Python 3.11.7 with Window
 if [ -d "$VENV/bin" ]; then
@@ -16,6 +16,8 @@ else
 fi
 
 export PYTHONDONTWRITEBYTECODE=1
+export PYTHONUTF8=1
+
 
 # uv run mcp dev ./mcp_server.py
 # uv run --active mcp dev ./mcp_server.py
@@ -25,7 +27,8 @@ export PYTHONDONTWRITEBYTECODE=1
 # uvx mcpo --port 8000 -- $(which python) ./mcp_server.py
 # uvx --system-certs mcpo --port 8000 -- python ./mcp_server.py
 # uvx --system-certs mcpo --port 8000 --config ./mcp_config.json
-uvx --system-certs mcpo --host 0.0.0.0 --port 8000 --config ./mcp_config.json
+uvx --system-certs --with mcpo --host 0.0.0.0 --port 8000 --config ./mcp_config.json
+# uvx --system-certs --with "opentelemetry-api<1.30.0" --with "opentelemetry-sdk<1.30.0" mcpo --host 0.0.0.0 --port 8000 --config ./mcp_config.json
 # streamabale-http
 # uv run --with mcp ./mcp_server.py
 # stdio

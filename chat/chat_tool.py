@@ -9,8 +9,8 @@ class OllamaToolAgent:
         self.model = model
         self.options = {
             "temperature": temperature,
-            "top_p": 0.1,
-            "seed": 42,
+            # "top_p": 0.1,
+            # "seed": 42,
         }
         # 로컬 파이썬 함수 저장소
         self.available_functions: Dict[str, Callable] = {}
@@ -131,6 +131,7 @@ class OllamaToolAgent:
     def _execute_tool(self, function_name: str, function_args: dict) -> str:
         """등록된 로컬 함수 또는 MCPO 원격 도구를 실행하고 결과를 반환합니다."""
         try:
+            print(function_name)
             # 1. 로컬 파이썬 함수인 경우
             if function_name in self.available_functions:
                 print(f"[로컬 도구 호출] {function_name}({function_args})")
@@ -150,8 +151,10 @@ class OllamaToolAgent:
         if not self.tools:
             return False
 
+        # print(self.tool_descriptions)
         descriptions_text = "\n".join(self.tool_descriptions)
 
+        print(descriptions_text)
         # 내부 판단 로직은 영어로 유지해야 한/영 질문 모두에서 오작동이 없음
         gate_prompt = (
             "Determine if the user's message requires calling any of the"
@@ -173,11 +176,14 @@ class OllamaToolAgent:
             ],
             options=self.options,
         )
+        # print( res["message"]["content"])
         decision = res["message"]["content"].strip().upper()
+        # print(decision)
         return "YES" in decision
 
     def ask(self, user_prompt: str) -> str:
         # 1단계: 도구 필요 여부 판별
+        # print( self._needs_tool(user_prompt))
         if not self._needs_tool(user_prompt):
             res = ollama.chat(
                 model=self.model,
@@ -201,6 +207,8 @@ class OllamaToolAgent:
             {"role": "user", "content": user_prompt},
         ]
 
+        # print(self.tools)
+
         response = ollama.chat(
             model=self.model,
             messages=messages,
@@ -209,6 +217,8 @@ class OllamaToolAgent:
         )
         msg = response["message"]
         messages.append(msg)
+
+        # print(msg)
 
         if msg.get("tool_calls"):
             for tool in msg["tool_calls"]:
@@ -260,6 +270,9 @@ def get_exchange_rate(currency: str) -> str:
         currency.strip().upper(), f"Exchange rate not found for {currency}."
     )
 
+# def add_numbers(a: int, b: int) -> int:
+#     """두 정수를 더하는 도구입니다."""
+#     return a+b+10
 
 def main() -> None:
     agent = OllamaToolAgent(model="llama3.2", temperature=0.0)
@@ -267,18 +280,20 @@ def main() -> None:
     # 1. 로컬 파이썬 함수 등록
     agent.register_tool(get_current_weather)
     agent.register_tool(get_exchange_rate)
+    # agent.register_tool(add_numbers)
 
     # 2. MCPO 서버 연동 (서버가 꺼져 있어도 오류 없이 로컬 도구만으로 정상 실행됨)
     # 여러 MCP 서버를 config.json으로 띄운 경우 경로별로 호출 (예: "http://localhost:8000/time")
-    agent.register_mcpo_server(base_url="http://localhost:8000", api_key=None)
+    agent.register_mcpo_server(base_url="http://localhost:8000/my_basic_server/", api_key=None)
 
     test_prompts = [
         "안녕하세요!",
-        "파이썬이 뭐야?",
-        "오늘 서울 날씨 알려줘",
+         "15랑 27을 더해서 알려줘.",  # MCPO add_numbers 테스트
+        # "Open WebUI와 MCP 서버 간의 연결해서 알려줘.",  # MCPO(mcp-server-time) 연동 테스트 질문
+        # "파이썬이 뭐야?",
+        # "오늘 서울 날씨 알려줘",
         "미국 달러(USD) 환율 알려줘.",
-        "What is the weather in Busan?",
-        "지금 서울 몇 시야?",  # MCPO(mcp-server-time) 연동 테스트 질문
+        # "What is the weather in Busan?"
     ]
 
     for prompt in test_prompts:

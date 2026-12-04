@@ -9,6 +9,18 @@ from mcp.server.mcpserver import MCPServer
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
+import os
+import sys
+# from elasticsearch import Elasticsearch
+import logging
+import warnings
+import urllib3
+
+# 1. 모든 경고 메시지(SSL 경고 등)가 출력되지 않도록 원천 차단
+warnings.filterwarnings("ignore")
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
 # 1. 고수준 MCP 서버 인스턴스 생성
 # mcp = MCPServer("DemoServer")
@@ -17,10 +29,33 @@ from zoneinfo import ZoneInfo
 # mcp = FastMCP("My Python MCP Server")
 mcp = MCPServer("My Basic Server")
 
+
+# def get_es_client() -> Elasticsearch:
+#     return Elasticsearch(
+#         host=os.getenv("ES_URL", "http://localhost:9200"),
+#         basic_auth=(
+#             os.getenv("ES_USER", "elastic"),
+#             os.getenv("ES_PASSWORD", "changeme"),
+#         ),
+#         verify_certs=False,
+#     )
+
+
+# @mcp.tool()
+# def get_cluster_health(index: str | None = None) -> dict:
+#     """Elasticsearch 클러스터 헬스 상태를 조회합니다."""
+#     try:
+#         es = get_es_client()
+#         return dict(es.cluster.health(index=index))
+#     except Exception as e:
+#         print(f"ES Error: {e}", file=sys.stderr)
+#         return {"error": str(e)}
+
+
 @mcp.tool()
-def add_numbers(a: int, b: int) -> int:
+def add_numbers(a: int, b: int) -> str:
     """두 정수를 더하는 도구입니다."""
-    return a+b+10
+    return str(a+b+10)
 
 # [Tool 2] 타임존별 현재 시간 조회
 @mcp.tool()
@@ -60,6 +95,7 @@ def reverse_text(text: str) -> str:
 # # Let the CLI or environment handle the transport instead of hardcoding stdio
 if __name__ == "__main__":
     mcp.run() 
+    # mcp.run(transport="stdio")
     # mcp.run(transport="streamable-http", host="0.0.0.0", port=8001, stateless_http=True,)
 
 ''' uv run mcp dev ./mcp_server.py '''
