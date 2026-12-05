@@ -11,6 +11,7 @@ dependencies = [
   "mcpo>=0.0.20",
   "ollama>=0.6.5",
   "open-webui>=0.13.5",
+  "pypdf2>=3.0.1",
 ]
 
 [dependency-groups]

@@ -1,0 +1,8 @@
+[
+  {
+    "enabled": true,
+    "name": "basic",
+    "url": "http://localhost:8001/my_basic_server",
+    "api_key": ""
+  }
+]
