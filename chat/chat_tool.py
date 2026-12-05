@@ -275,6 +275,7 @@ def get_exchange_rate(currency: str) -> str:
 #     return a+b+10
 
 def main() -> None:
+    ''' https://lawmin.tistory.com/472 '''
     agent = OllamaToolAgent(model="llama3.2", temperature=0.0)
 
     # 1. 로컬 파이썬 함수 등록
