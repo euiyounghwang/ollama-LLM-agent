@@ -5,3 +5,4 @@
 .webui_secret_key
 offline_packages/
 __pycache__/
+mcpo_servers.json
