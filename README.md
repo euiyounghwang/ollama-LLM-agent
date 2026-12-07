@@ -181,6 +181,45 @@ Key Reasons to Use a Custom MCP Server
   - In a new chat, select a model that supports tools, then enable and use the relevant MCP tool via the "Integrations / Tools" menu in the chat input area.
 
 
+### whichllm
+- whichllm is an open-source Python command-line tool that detects your computer's hardware and ranks local LLMs by actual benchmark performance, speed, and memory fit rather than parameter count alone
+  - Detects hardware: Reads your GPU (NVIDIA, AMD, Apple Silicon, or CPU-only), system RAM, and memory bandwidth.
+  - Estimates real memory & speed: Factors in weights, KV cache, overhead, and active MoE parameters to estimate VRAM fit and tokens per second.
+  - Runs & plans: Outputs a command to launch a chat session, generates Python snippets, and lets you simulate other GPUs or check hardware requirements for a target model
+  - __Commands.__
+    - __uv add whichllm --system-certs__
+    - uvx whichllm hardware
+    - uvx --system-certs --with pip-system-certs whichllm --profile coding --top 6
+    - uvx --system-certs --with pip-system-certs whichllm plan "llama 3.2 3b"
+    - uvx --system-certs --with pip-system-certs whichllm --top 6
+    ```bash
+                                                      Recommended Models                                                  
+    ┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+    ┃     ┃                             ┃        ┃          ┃  Fit /   ┃                ┃           ┃            ┃       ┃
+    ┃   # ┃ Model                       ┃ Quant  ┃  Weights ┃   VRAM   ┃          Speed ┃   Context ┃ Published  ┃ Score ┃
+    ┡━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+    │   1 │ Qwen/Qwen3.8-27B            │  Q6_K  │  22.2 GB │ Full GPU │    0.0 tok/s ? │      256k │ 2026-08-05 │  74.8 │
+    │     │ 27.8B                       │        │          │ 23.9 GB  │                │      →49k │            │       │
+    ├─────┼─────────────────────────────┼────────┼──────────┼──────────┼────────────────┼───────────┼────────────┼───────┤
+    │   2 │ google/gemma-4-31B-it       │ Q5_K_M │  20.2 GB │ Full GPU │    0.0 tok/s ? │      256k │ 2026-03-11 │  61.3 │
+    │     │ 31.3B                       │        │          │ 22.2 GB  │                │      →62k │            │       │
+    ├─────┼─────────────────────────────┼────────┼──────────┼──────────┼────────────────┼───────────┼────────────┼───────┤
+    │   3 │ Qwen/Qwen3.6-35B-A3B        │ Q4_K_M │  20.6 GB │ Full GPU │    0.0 tok/s ? │      256k │ 2026-04-15 │  60.1 │
+    │     │ 36.0B (3.0Ba)               │        │          │ 21.9 GB  │                │     →233k │            │       │
+    ├─────┼─────────────────────────────┼────────┼──────────┼──────────┼────────────────┼───────────┼────────────┼───────┤
+    │   4 │ google/gemma-4-26B-A4B-it   │  Q6_K  │  21.6 GB │ Full GPU │    0.0 tok/s ? │      256k │ 2026-03-11 │  57.1 │
+    │     │ 25.8B (3.8Ba)               │        │          │ 22.7 GB  │                │     →195k │            │       │
+    ├─────┼─────────────────────────────┼────────┼──────────┼──────────┼────────────────┼───────────┼────────────┼───────┤
+    │   5 │ unsloth/gemma-4-12b-it-GGUF │  BF16  │  22.2 GB │ Full GPU │    0.0 tok/s ? │      256k │ 2026-05-29 │  56.3 │
+    │     │ 11.9B                       │        │          │ 23.3 GB  │                │     →204k │            │       │
+    ├─────┼─────────────────────────────┼────────┼──────────┼──────────┼────────────────┼───────────┼────────────┼───────┤
+    │   6 │ zai-org/GLM-4.7-Flash       │ Q5_K_M │  19.9 GB │ Full GPU │    0.0 tok/s ? │      198k │ 2026-01-19 │  55.4 │
+    │     │ 31.2B (12.0Ba)              │        │          │ 21.1 GB  │                │     →112k │            │       │
+    └─────┴─────────────────────────────┴────────┴──────────┴──────────┴────────────────┴───────────┴────────────┴───────┘
+    ```
+  
+
+
 ### FastAPI with Uv
 - FastAPI is a modern, fast (high-performance), web framework for building APIs with Python 3.8+ based on standard Python.
 - UV is an extremely fast Python package and project manager, written in Rust. UV manages project dependencies and environments, with support for lockfiles, workspaces, and more.
