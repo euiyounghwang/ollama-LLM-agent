@@ -129,9 +129,18 @@ Key Reasons to Use a Custom MCP Server
   - __Commands__
   ```bash
   uv add fastmcp mcpo --system-certs in .venv (source .venv/bin/activate)
-
-  uv run mcp dev ./mcp_server.py
-  uv run --active mcp dev ./mcp_server.py
+  uvx --system-certs mcpo --host 0.0.0.0 --port 8000 --config ./mcp_config.json
+  ```
+  - __elasticsearch-mcp-server / FastMCP__
+  ```bash
+  # 1. 패키지를 전역으로 미리 설치 (다운로드 지연으로 인한 Connection closed 방지)
+  uv tool install elasticsearch-mcp-server
+  where.exe elasticsearch-mcp-server
+  
+  # PowerShell 예시 (포트 8000번 지정)
+  $env:ES_URL="http://localhost:9200"
+  $env:ES_API_KEY="발급받은_API_KEY"
+  uvx elasticsearch-mcp-server --transport sse --port 8000
   ```
 
 - Chatting client
