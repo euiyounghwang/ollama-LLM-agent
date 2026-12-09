@@ -12,6 +12,11 @@ permissions:
 
 jobs:
   ai-review:
+    # PR 이벤트이거나, 코멘트 이벤트이면서 PR에 달린 댓글이고 '@ollama'가 포함된 경우만 실행
+    if: |
+      github.event_name == 'pull_request' || 
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@ollama'))
+   
     # Target your self-hosted runner
     runs-on: [self-hosted, ollama-runner]
     steps:
