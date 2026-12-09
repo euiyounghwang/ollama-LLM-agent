@@ -1,0 +1,5 @@
+{
+    "mcpServers" : {
+        "my_basic_server" : "http://lcalhost:8000/my_basic_server"
+    }
+}

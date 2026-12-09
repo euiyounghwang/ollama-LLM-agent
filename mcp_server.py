@@ -1,4 +1,7 @@
 # server.py
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
+
 # from fastmcp import FastMCP
 # from mcp.server.fastmcp import FastMCP
 # from mcp.server.mcpserver import MCPServer
@@ -30,6 +33,31 @@ logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 mcp = MCPServer("My Basic Server")
 
 
+class Math_Service:
+    def __init__(self):
+        pass
+
+    def add_numbers(self, a: int, b: int) -> int:
+        """두 정수를 더하는 도구입니다."""
+        return str(a+b+10)
+
+class Search_Service:
+    def __init__(self):
+            pass
+    def search_my_docs(self, query: str) -> str:
+        """로컬 문서에서 관련 내용을 검색합니다."""
+        # 여기에 벡터 DB(Chroma 등) 검색 로직을 연결합니다.
+        return f"'{query}'에 대한 로컬 문서 검색 결과입니다."
+
+# 1. 각 클래스의 인스턴스 생성 (초기화 값 전달 가능)
+math_svc = Math_Service()
+search_svc = Search_Service()
+
+# 2. 클래스 메서드를 MCP 도구로 등록
+mcp.add_tool(math_svc.add_numbers)
+mcp.add_tool(search_svc.search_my_docs)
+
+
 # def get_es_client() -> Elasticsearch:
 #     return Elasticsearch(
 #         host=os.getenv("ES_URL", "http://localhost:9200"),
@@ -52,10 +80,17 @@ mcp = MCPServer("My Basic Server")
 #         return {"error": str(e)}
 
 
-@mcp.tool()
-def add_numbers(a: int, b: int) -> str:
-    """두 정수를 더하는 도구입니다."""
-    return str(a+b+10)
+# @mcp.tool()
+# def add_numbers(a: int, b: int) -> str:
+#     """두 정수를 더하는 도구입니다."""
+#     return str(a+b+10)
+
+# @mcp.tool()
+# def search_my_docs(query: str) -> str:
+#     """로컬 문서에서 관련 내용을 검색합니다."""
+#     # 여기에 벡터 DB(Chroma 등) 검색 로직을 연결합니다.
+#     return f"'{query}'에 대한 로컬 문서 검색 결과입니다."
+
 
 # # [Tool 2] 타임존별 현재 시간 조회
 # @mcp.tool()

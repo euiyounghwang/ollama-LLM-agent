@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "my_basic_server": {
+      "command": "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\mcp_server.py"
+      ]
+    },
+    "my_basic_server1": {
+      "command": "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\euiyoung.hwang\\Git_Workspace\\ollama-LLM-agent\\mcp_server.py"
+      ]
+    },
+    "filesystem": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\euiyoung.hwang\\uploads"]
+    },
+    "elasticsearch": {
+      "command": "uvx",
+      "args": ["--system-certs", "--quiet", "elasticsearch-mcp-server"],
+      "env": {
+        "ELASTICSEARCH_HOSTS": "http://localhost:9200",
+        "ELASTICSEARCH_USERNAME": "elastic",
+        "ELASTICSEARCH_PASSWORD": "your_password",
+        "ELASTICSEARCH_VERIFY_CERTS": "false"
+      }
+    }
+  }
+}
