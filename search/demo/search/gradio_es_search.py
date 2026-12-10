@@ -429,9 +429,9 @@ def execute_es_search(keyword, search_field, target_index, category, author, sta
         "active_category": active_category,
         "total_hits": total_filtered_count,
         "returned_count": len(hits_list),
-        "aggregations": {
-            "category_counts": agg_json_output["buckets"]
-        },
+        # "aggregations": {
+        #     "category_counts": agg_json_output["buckets"]
+        # },
         "hits": hits_list
     }
 
