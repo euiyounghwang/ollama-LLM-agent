@@ -20,4 +20,5 @@
 
 
 # Langsmith
-LangSmith is LangChain’s framework-agnostic platform for tracing, evaluating, deploying, and monitoring LLM apps and AI agents.
+- LangSmith is LangChain’s framework-agnostic platform for tracing, evaluating, deploying, and monitoring LLM apps and AI agents.
+- LangSmith Studio is tudio is a specialized agent IDE that enables visualization, interaction, and debugging of agentic systems that implement the Agent Server API protocol. Studio also integrates with tracing, evaluation, and prompt engineering. (https://docs.langchain.com/langsmith/studio)
