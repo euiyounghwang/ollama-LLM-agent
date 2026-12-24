@@ -1,5 +1,5 @@
 def main():
-    print("Hello from ollama-llm-agent! and test_PR")
+    print("Hello from ollama-llm-agent! and pr_dev with ollama review")
 
 
 def say_hello() -> str:
