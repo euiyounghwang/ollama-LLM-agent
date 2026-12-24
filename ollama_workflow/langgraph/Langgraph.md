@@ -16,7 +16,7 @@
     OLLAMA_BASE_URL=http://localhost:11434
     ```
 - __Run__
-    - langgraph dev
+    - langgraph dev (uvx --system-certs --with "langgraph-cli[inmem]" --with "langgraph_api" --with "colorama" --with "langchain_ollama" langgraph dev)
     - Once execution is complete, you will be connected to the Studio UI in your browser (https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024), which interfaces with a local API (http://127.0.0.1:2024). By sending messages in the Chat tab, you can view both the node status and the corresponding LangSmith traces.
     
 

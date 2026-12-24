@@ -8,3 +8,5 @@ __pycache__/
 mcpo_servers.json
 ollama_workflow/langgraph/.langgraph_venv
 ollama_workflow/langgraph/demo/.env
+ollama_workflow/langgraph/demo/.langgraph_api/
+.vscode/

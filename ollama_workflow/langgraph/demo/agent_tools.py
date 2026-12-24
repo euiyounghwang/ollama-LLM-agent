@@ -1,5 +1,6 @@
 from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
+# from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
@@ -26,7 +27,8 @@ def search_docs(query: str) -> str:
 
 tools = [get_weather, convert_krw_to_usd, search_docs]
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)
+# llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)
+llm = ChatOllama(model="llama3.2", temperature=0).bind_tools(tools)
 
 
 def assistant(state: MessagesState):
@@ -42,9 +44,9 @@ builder.add_edge(START, "assistant")
 builder.add_conditional_edges("assistant", tools_condition)
 builder.add_edge("tools", "assistant")
 
-app = builder.compile()
+graph = builder.compile()
 
-result = app.invoke(
+result = graph.invoke(
     {
         "messages": [
             {
