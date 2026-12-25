@@ -9,4 +9,6 @@ mcpo_servers.json
 ollama_workflow/langgraph/.langgraph_venv
 ollama_workflow/langgraph/demo/.env
 ollama_workflow/langgraph/demo/.langgraph_api/
+ollama_workflow/anomaly_detect/.anomaly_venv
+ollama_workflow/anomaly_detect/.env
 .vscode/
