@@ -8,13 +8,34 @@ from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from pydantic import BaseModel
+import pandas as pd
 
 # ==========================================
 # 1. 모델 및 FAISS 벡터 스토어 초기화
 # ==========================================
 llm = ChatOllama(model="llama3.2", temperature=0)
 embeddings = OllamaEmbeddings(model="nomic-embed-text")
-INDEX_DIR = "./faiss_index"
+
+''' with below sample docs'''
+# INDEX_DIR = "./faiss_index"
+INDEX_DIR = "./faiss_multi_docs_index"
+
+
+def show_dataframe(vectorstore):
+   # docstore에 저장된 모든 문서 추출
+    docs = vectorstore.docstore._dict
+  
+    rows = []
+    for doc_id, doc in docs.items():
+        row = {
+            "doc_id": doc_id,
+            "content": doc.page_content,
+            **doc.metadata,  # source, page 등 메타데이터를 컬럼으로 펼침
+        }
+        rows.append(row)
+  
+    df = pd.DataFrame(rows)
+    print(df.head())
 
 
 def init_retriever():
@@ -30,6 +51,11 @@ def init_retriever():
     ]
     vectorstore = FAISS.from_documents(docs, embeddings)
     vectorstore.save_local(INDEX_DIR)
+
+  ''' ----- raw data ---'''
+  show_dataframe(vectorstore)
+  ''' ----- raw data ---'''
+  
   return vectorstore.as_retriever(search_kwargs={"k": 2})
 
 
@@ -41,7 +67,7 @@ retriever = init_retriever()
 # ==========================================
 @tool
 def search_docs(query: str) -> str:
-  """사내 규정, 재택근무, 식대, 법인카드 등 문서 정보를 검색합니다."""
+  """사내 규정, 재택근무, 식대, 법인카드, Runbook, documents 등 문서 정보를 검색합니다."""
   results = retriever.invoke(query)
   return (
       "\n".join(doc.page_content for doc in results)
@@ -88,7 +114,7 @@ math_llm = llm.bind_tools([add_numbers])
 
 def rag_agent_node(state: MultiAgentState):
   sys = SystemMessage(
-      content="search_docs 도구를 사용해 문서를 검색한 뒤 한국어로 답변하세요."
+      content="search_docs 도구를 사용해 문서(documents)를 검색한 뒤 한국어로 답변하세요."
   )
   return {"messages": [rag_llm.invoke([sys] + state["messages"])]}
 
@@ -161,6 +187,7 @@ if __name__ == "__main__":
   ollama pull nomic-embed-text
   pip install langgraph langchain-ollama langchain-community faiss-cpu
   '''
-  ask("점심 식대 지원 한도가 얼마인가요?")
-  ask("1234.5 더하기 5678.5는 얼마야?")
-  ask("안녕하세요, 오늘 기분 어때요?")
+  # ask("점심 식대 지원 한도가 얼마인가요?")
+  # ask("1234.5 더하기 5678.5는 얼마야?")
+  # ask("안녕하세요, 오늘 기분 어때요?")
+  ask("Please provide the Elasticsearch Nodes List")
