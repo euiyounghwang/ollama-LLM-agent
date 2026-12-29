@@ -11,4 +11,7 @@ ollama_workflow/langgraph/demo/.env
 ollama_workflow/langgraph/demo/.langgraph_api/
 ollama_workflow/anomaly_detect/.anomaly_venv
 ollama_workflow/anomaly_detect/.env
+ollama_workflow/langgraph/demo/.langgraph_api/core.sqlite
+ollama_workflow/langgraph/demo/faiss_index/
+ollama_workflow/langgraph/demo/faiss_index_en/
 .vscode/
