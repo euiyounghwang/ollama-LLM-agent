@@ -76,6 +76,7 @@ class NodeAnomalyDetector:
 
         # 초기 학습 또는 주기적 재학습
         if not self.is_trained or self.samples_since_train >= RETRAIN_INTERVAL:
+            print(f"re-training.. self.is_trained - {self.is_trained}")
             X_train = np.array(self.history)
             X_scaled = self.scaler.fit_transform(X_train)
             self.model.fit(X_scaled)
